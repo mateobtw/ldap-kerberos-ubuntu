@@ -186,64 +186,341 @@ sudo ./CumbalM-Cliente.sh
 
 ### En el Servidor (Verificación de Infraestructura)
 
-1. **DNS (Bind9):** Verificar que el servidor se resuelva a sí mismo.
+1. **Verificación de DNS (Bind9)**
+#### Comprobar que el servicio está activo
+
+```bash
+sudo systemctl status named
+```
+
+**Salida esperada:** `active (running)`
+
+#### Resolver el nombre del servidor
+
 ```bash
 nslookup server.fis.epn.edu.ec
-
+# o
+dig server.fis.epn.edu.ec
 ```
 
+**Salida esperada:**
 
-2. **NTP (Chrony):** Verificar estado de sincronización (debe marcarse como referencia).
+```
+Server:     192.168.X.Y
+Address:    192.168.X.Y#53
+
+Name:   server.fis.epn.edu.ec
+Address: 192.168.X.Y
+```
+
+#### Verificar resolución inversa
+
+```bash
+dig -x 192.168.X.Y
+```
+
+**Salida esperada:** Debe devolver `server.fis.epn.edu.ec`
+
+
+2. **Verificación de NTP (Chrony)**
+#### Estado del servicio
+
+```bash
+sudo systemctl status chrony
+```
+
+#### Ver fuentes de tiempo
+
+```bash
+chronyc sources -v
+```
+
+**Salida esperada:** Debe mostrar servidores NTP públicos sincronizados
+
+#### Verificar sincronización
+
 ```bash
 chronyc tracking
-
 ```
 
+**Salida esperada:** `Leap status: Normal`
 
-3. **LDAP & NSS:** Verificar que el sistema operativo "vea" a los usuarios del directorio.
+
+3. **Verificación de LDAP**
+#### Estado del servicio
+
 ```bash
-getent passwd mcumbal
-# Salida esperada: mcumbal:x:5001:5000:Mateo Cumbal:/home/mcumbal:/bin/bash
-
+sudo systemctl status slapd
 ```
 
+#### Buscar un usuario específico
 
-4. **Kerberos:** Verificar emisión de tickets administrativos.
 ```bash
-kadmin.local -q "listprincs"
+ldapsearch -x -b "dc=fis,dc=epn,dc=edu,dc=ec" uid=mcumbal
+```
 
+**Salida esperada:**
+
+```
+# mcumbal, Computacion, Pregrado, Estudiantes, People, fis.epn.edu.ec
+dn: uid=mcumbal,ou=Computacion,ou=Pregrado,ou=Estudiantes,ou=People,dc=fis,dc=epn,dc=edu,dc=ec
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: mcumbal
+cn: Mateo Cumbal
+sn: Cumbal
+givenName: Mateo
+mail: mcumbal@fis.epn.edu.ec
+uidNumber: 5001
+gidNumber: 5000
+homeDirectory: /home/mcumbal
+loginShell: /bin/bash
+```
+
+#### Listar todos los usuarios
+
+```bash
+ldapsearch -x -b "ou=People,dc=fis,dc=epn,dc=edu,dc=ec" "(objectClass=posixAccount)" uid cn
+```
+
+#### Listar todos los grupos
+
+```bash
+ldapsearch -x -b "ou=Groups,dc=fis,dc=epn,dc=edu,dc=ec" "(objectClass=posixGroup)" cn gidNumber
+```
+
+#### Verificar estructura completa (DIT)
+
+```bash
+ldapsearch -x -b "dc=fis,dc=epn,dc=edu,dc=ec" -LLL dn
 ```
 
 
+4. **Verificación de Kerberos:**
+#### Estado de los servicios
+
+```bash
+sudo systemctl status krb5-kdc
+sudo systemctl status krb5-admin-server
+```
+
+#### Listar principales en la base de datos
+
+```bash
+sudo kadmin.local
+kadmin.local: listprincs
+```
+
+**Salida esperada:**
+
+```
+K/M@FIS.EPN.EDU.EC
+emafla@FIS.EPN.EDU.EC
+kadmin/admin@FIS.EPN.EDU.EC
+kadmin/changepw@FIS.EPN.EDU.EC
+kadmin/server.fis.epn.edu.ec@FIS.EPN.EDU.EC
+krbtgt/FIS.EPN.EDU.EC@FIS.EPN.EDU.EC
+mcumbal@FIS.EPN.EDU.EC
+root/admin@FIS.EPN.EDU.EC
+```
+
+#### Obtener un ticket de prueba
+
+```bash
+kinit mcumbal
+# Ingresar contraseña: FIS2025B
+```
+
+#### Verificar el ticket obtenido
+
+```bash
+klist
+```
+
+**Salida esperada:**
+
+```
+Ticket cache: FILE:/tmp/krb5cc_1000
+Default principal: mcumbal@FIS.EPN.EDU.EC
+
+Valid starting     Expires            Service principal
+01/26/26 10:30:00  01/27/26 10:30:00  krbtgt/FIS.EPN.EDU.EC@FIS.EPN.EDU.EC
+```
+
+#### Destruir el ticket
+
+```bash
+kdestroy
+```
 
 ### En el Cliente (Prueba de Integración)
 
-1. **Conectividad:**
-```bash
-ping -c 2 server.fis.epn.edu.ec
+1. **Conectividad**
+#### Ping al servidor
 
+```bash
+ping -c 4 server.fis.epn.edu.ec
+```
+
+**Salida esperada:** 0% packet loss
+
+#### Verificar resolución DNS
+
+```bash
+nslookup server.fis.epn.edu.ec
+```
+
+**Debe devolver la IP del servidor**
+
+#### Verificar archivo resolv.conf
+
+```bash
+cat /etc/resolv.conf
+```
+
+**Debe contener:**
+
+```
+nameserver <IP-SERVIDOR>
+nameserver 8.8.8.8
+search fis.epn.edu.ec
 ```
 
 
-2. **Sincronización de Tiempo:** (Indispensable para Kerberos)
+2. **Sincronización de Tiempo** (Indispensable para Kerberos)
+#### Estado de Chrony
+
+```bash
+sudo systemctl status chrony
+```
+
+#### Verificar fuentes de tiempo
+
 ```bash
 chronyc sources -v
-# Debe aparecer un asterisco (*) junto a la IP del servidor.
-
 ```
 
+**Salida esperada:** Debe mostrar el servidor como fuente
 
-3. **Inicio de Sesión Centralizado (Prueba Final):**
+#### Verificar sincronización
+
+```bash
+chronyc tracking
+```
+
+**Debe indicar sincronización con el servidor**
+
+
+
+3. **Verificación de LDAP/NSS**
+
+#### Verificar servicio nslcd
+
+```bash
+sudo systemctl status nslcd
+```
+
+#### Buscar usuario en LDAP
+
+```bash
+getent passwd mcumbal
+```
+
+**Salida esperada:**
+
+```
+mcumbal:x:5001:5000:Mateo Cumbal:/home/mcumbal:/bin/bash
+```
+4. **Verificación de Kerberos**
+
+#### Verificar configuración
+
+```bash
+cat /etc/krb5.conf
+```
+
+**Debe apuntar al servidor correcto**
+
+#### Obtener un ticket
+
+```bash
+kinit mcumbal
+# Contraseña: FIS2025B
+```
+
+#### Verificar el ticket
+
+```bash
+klist
+```
+
+**Salida esperada:**
+
+```
+Ticket cache: FILE:/tmp/krb5cc_1000
+Default principal: mcumbal@FIS.EPN.EDU.EC
+
+Valid starting     Expires            Service principal
+01/26/26 14:30:00  01/27/26 14:30:00  krbtgt/FIS.EPN.EDU.EC@FIS.EPN.EDU.EC
+```
+
+---
+
+5. **Prueba de Login Completo**
+
+#### Cambiar a un usuario LDAP
+
 ```bash
 su - mcumbal
-
+# Ingresar contraseña: FIS2025B
 ```
 
+**Lo que debe suceder:**
 
-* **Contraseña:** `FIS2025B`
-* **Resultado:** El prompt debe cambiar a `mcumbal@client:~$` y debe crearse automáticamente el directorio `/home/mcumbal`.
+1. El sistema valida la contraseña contra Kerberos
+2. Se crea automáticamente el directorio `/home/mcumbal`
+3. Se inicia sesión como el usuario
 
+#### Verificar identidad
 
+```bash
+whoami
+# Debe devolver: mcumbal
+
+id
+# Debe mostrar UID 5001, GID 5000
+```
+
+#### Verificar home directory
+
+```bash
+pwd
+# Debe estar en /home/mcumbal
+
+ls -la
+# Debe mostrar archivos del skeleton
+```
+
+#### Cerrar sesión
+
+```bash
+exit
+```
+
+---
+
+6. **Prueba con Otro Usuario**
+
+```bash
+su - emafla
+# Contraseña: FIS2025B
+
+whoami
+# Debe devolver: emafla
+
+exit
+```
 
 ---
 
