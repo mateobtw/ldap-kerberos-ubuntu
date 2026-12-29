@@ -10,20 +10,20 @@
 
 ---
 
-## 📑 Tabla de Contenidos
+## Tabla de Contenidos
 
-1. [Descripción del Proyecto](https://www.google.com/search?q=%23descripci%C3%B3n-del-proyecto)
-2. [Arquitectura del Sistema](https://www.google.com/search?q=%23arquitectura-del-sistema)
-3. [Entorno de Virtualización](https://www.google.com/search?q=%23entorno-de-virtualizaci%C3%B3n)
-4. [Esquema de Directorio (DIT)](https://www.google.com/search?q=%23esquema-de-directorio-dit)
-5. [Parámetros de Configuración](https://www.google.com/search?q=%23par%C3%A1metros-de-configuraci%C3%B3n)
-6. [Instalación y Despliegue](https://www.google.com/search?q=%23instalaci%C3%B3n-y-despliegue)
-7. [Guía de Pruebas y Validación](https://www.google.com/search?q=%23gu%C3%ADa-de-pruebas-y-validaci%C3%B3n)
-8. [Mantenimiento y Limpieza](https://www.google.com/search?q=%23mantenimiento-y-limpieza)
+1. [Descripción del Proyecto](#descripci%C3%B3n-del-proyecto)
+2. [Arquitectura del Sistema](#arquitectura-del-sistema)
+3. [Entorno de Virtualización](#entorno-de-virtualizaci%C3%B3n)
+4. [Esquema de Directorio (DIT)](#esquema-de-directorio-dit)
+5. [Parámetros de Configuración](#par%C3%A1metros-de-configuraci%C3%B3n)
+6. [Instalación y Despliegue](#instalaci%C3%B3n-y-despliegue)
+7. [Guía de Pruebas y Validación](#gu%C3%ADa-de-pruebas-y-validaci%C3%B3n)
+8. [Mantenimiento y Limpieza](#mantenimiento-y-limpieza)
 
 ---
 
-## 📝 Descripción del Proyecto
+## Descripción del Proyecto
 
 Este proyecto implementa una infraestructura centralizada de **Gestión de Identidad y Acceso (IAM)** utilizando software libre sobre Linux. El sistema provee autenticación unificada (Single Sign-On) y servicios de red esenciales para un entorno académico simulado.
 
@@ -37,7 +37,7 @@ Este proyecto implementa una infraestructura centralizada de **Gestión de Ident
 
 ---
 
-## 🏗 Arquitectura del Sistema
+## Arquitectura del Sistema
 
 El sistema opera bajo un modelo Cliente-Servidor estricto. A continuación se detalla la topología lógica y de red:
 
@@ -66,7 +66,7 @@ El sistema opera bajo un modelo Cliente-Servidor estricto. A continuación se de
 
 ---
 
-## 💻 Entorno de Virtualización
+## Entorno de Virtualización
 
 Se han utilizado Máquinas Virtuales (MVs) en **VirtualBox** con las siguientes especificaciones para garantizar rendimiento y estabilidad:
 
@@ -105,7 +105,7 @@ Ideal para entornos universitarios con restricciones de red (Port Security).
 
 ---
 
-## 🌳 Esquema de Directorio (DIT)
+## Esquema de Directorio (DIT)
 
 El Árbol de Información de Directorio ha sido diseñado para escalabilidad:
 
@@ -132,19 +132,19 @@ dc=fis,dc=epn,dc=edu,dc=ec
 
 ---
 
-## ⚙️ Parámetros de Configuración
+## Parámetros de Configuración
 
 | Parámetro | Valor | Descripción |
 | --- | --- | --- |
 | **Dominio DNS** | `fis.epn.edu.ec` | Zona de autoridad del servidor |
 | **Realm Kerberos** | `FIS.EPN.EDU.EC` | Reino de autenticación (Case Sensitive) |
 | **Admin DN** | `cn=admin,dc=fis...` | Superusuario LDAP |
-| **Password Admin** | `FIS2025B` | Contraseña maestra para root, kadmin y ldap |
+| **Password Admin** | `FIS2025B` | Valor por defecto del laboratorio para root, kadmin y ldap. El script permite poner otra |
 | **Usuarios Prueba** | `mcumbal` / `emafla` | Contraseña por defecto: `FIS2025B` |
 
 ---
 
-## 🚀 Instalación y Despliegue
+## Instalación y Despliegue
 
 ### 1. Preparación
 
@@ -156,10 +156,10 @@ En la máquina **Server**:
 
 ```bash
 # 1. Asignar permisos de ejecución
-chmod +x CumbalM-Proyecto2-Server.sh
+chmod +x CumbalM-Proyecto2.sh
 
 # 2. Ejecutar el script (requiere sudo)
-sudo ./CumbalM-Proyecto2-Server.sh
+sudo ./CumbalM-Proyecto2.sh
 
 ```
 
@@ -182,7 +182,7 @@ sudo ./CumbalM-Cliente.sh
 
 ---
 
-## ✅ Guía de Pruebas y Validación
+## Guía de Pruebas y Validación
 
 ### En el Servidor (Verificación de Infraestructura)
 
@@ -524,7 +524,7 @@ exit
 
 ---
 
-## 🧹 Mantenimiento y Limpieza
+## Mantenimiento y Limpieza
 
 Si necesita reiniciar el laboratorio desde cero en la misma máquina virtual, utilice el siguiente script de limpieza profunda.
 **ADVERTENCIA:** Esto eliminará **toda** configuración de red, usuarios LDAP y bases de datos Kerberos.
